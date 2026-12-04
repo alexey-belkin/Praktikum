@@ -1,0 +1,5 @@
+multilingual-e5-small. Model card: https://huggingface.co/intfloat/multilingual-e5-small
+Quantized ONNX conversion and tokenizer: https://huggingface.co/Xenova/multilingual-e5-small/tree/761b726
+model_quantized.onnx is distributed locally as e5.onnx.gz (gzip-compressed). License declared by the model author: MIT.
+Uncompressed e5.onnx SHA-256 f80102d3f2a1229f387d3c81909990d8945513e347b0eab049f7de3c6f98c193
+tokenizer.json SHA-256 0b44a9d7b51c3c62626640cda0e2c2f70fdacdc25bbbd68038369d14ebdf4c39

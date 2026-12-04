@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.DS_Store
+playground/work/
+.venv/
+*.sqlite3*
+.env

@@ -1,0 +1,6 @@
+# Источники и журнал доступны агенту через find.py
+files/
+wiki/
+catalog/
+searchkit/
+work/

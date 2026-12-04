@@ -1,0 +1,21 @@
+name: Проверка чистого клона
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  modes:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-14, windows-latest, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Четыре режима с локальным комплектом Python
+        env:
+          PIP_NO_INDEX: '1'
+          PYTHONUTF8: '1'
+        run: python ведущему/проверка_режимов.py
