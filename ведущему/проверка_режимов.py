@@ -43,12 +43,24 @@ def verify(src,temp):
             rows=call(run,"search","","--since","2026-11-24","--until","2026-11-27","--limit","20")["results"]
             assert rows and all("2026-11-24"<=r["date"]<="2026-11-27" for r in rows)
             assert not call(run,"search","","--tag","несуществующий рабочий тег")["results"]
+            registrations = call(run, "search", "", "--tag", "регистрация комплектов",
+                                 "--since", "2026-11-24", "--until", "2026-11-27")["results"]
+            assert {row["path"] for row in registrations} == {
+                "files/Отметка-канцелярии_14758.md", "files/Регкарта_95856.md",
+                "files/Журнал_выписка_56836.md", "files/Отметка-канцелярии_89613.md",
+            }
         if mode=="D":
             call(run,"search","школа",ok=False)
             call(run,"facets",ok=False)
             root=call(run,"open","catalog/map/ROOT.md")
-            next_node=next(t for t in root["links"] if t.startswith("catalog/map/"))
-            assert "text" in call(run,"open",next_node)
+            branch = "catalog/map/reporting/фс-2-выписки-и-исправления"
+            steps = ["catalog/map/reporting.md", branch + ".md",
+                     branch + "/wiki--Учёт--Выписка-ноябрь.md", "wiki/Учёт/Выписка-ноябрь.md"]
+            page = root
+            for path in steps:
+                assert path in page["links"]
+                page = call(run, "open", path)
+            assert "15:08" in page["text"]
         db=sqlite3.connect(pg/"work/.runs.sqlite3")
         rows=db.execute("SELECT op,data FROM actions WHERE run=? ORDER BY id",(run,)).fetchall()
         assert rows[0][0]=="begin" and any(op=="denied" for op,_ in rows)
