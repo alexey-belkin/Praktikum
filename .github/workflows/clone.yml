@@ -19,3 +19,8 @@ jobs:
           PIP_NO_INDEX: '1'
           PYTHONUTF8: '1'
         run: python ведущему/проверка_режимов.py
+      - name: Источники шести учебных вопросов
+        env:
+          PIP_NO_INDEX: '1'
+          PYTHONUTF8: '1'
+        run: python ведущему/замер_оснований.py

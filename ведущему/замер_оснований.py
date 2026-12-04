@@ -81,6 +81,7 @@ def require_text(path, body, markers):
 
 
 def measure(rows, questions):
+    ranks_by_mode = {}
     for number, query in questions.items():
         lexical = find.lexical(rows, query, None)
         hybrid = find.hybrid(rows, query, lexical)
@@ -90,6 +91,7 @@ def measure(rows, questions):
             paths = dict.fromkeys(rows[index]["path"] for index in ranking)
             positions = {path: position for position, path in enumerate(paths, 1)}
             ranks = [positions.get(path) for path in sources]
+            ranks_by_mode[number, label] = ranks
             limits = (6, 20) if number == 3 else (6,)
             coverage = [f"первые {limit}: {sum(rank is not None and rank <= limit for rank in ranks)}/{len(sources)}" for limit in limits]
             print(f"  {label} — {', '.join(coverage)}")
@@ -98,6 +100,26 @@ def measure(rows, questions):
             if number == 6:
                 for path in ("files/Афиша-Тальники_2-декабря.md", "files/Приложение_80437.md"):
                     print(f"    {positions.get(path, '—'):>3}  {path} (другая площадка)")
+
+    return ranks_by_mode
+
+
+def check_exercises(ranks):
+    def hits(number, mode, limit):
+        return sum(rank is not None and rank <= limit for rank in ranks[number, mode])
+
+    # The control facts and map evidence are checked against the originals below.
+    if hits(1, "A", 6) != len(EVIDENCE[1]):
+        raise ValueError("№ 1: полнотекстовый поиск больше не находит исходный реквизит.")
+    call_log = "files/Журнал-телефонограмм_лист27.md"
+    index = list(EVIDENCE[2]).index(call_log)
+    a, b = (ranks[2, mode][index] for mode in ("A", "B"))
+    if (a is not None and a <= 6) or b is None or b > 6:
+        raise ValueError("№ 2: повторно проверьте, отличается ли доступность журнала в первой шестёрке.")
+    if any(hits(3, mode, 20) == len(EVIDENCE[3]) for mode in ("A", "B")):
+        raise ValueError("№ 3: контрольный период целиком находится в первой выдаче без фильтров.")
+    if any(hits(6, mode, 6) == len(EVIDENCE[6]) for mode in ("A", "B")):
+        raise ValueError("№ 6: все опорные документы попали в первую шестёрку.")
 
 
 def measure_filters(db):
@@ -201,7 +223,7 @@ def main():
     rows = json.loads((find.INDEX / "sections.json").read_text(encoding="utf-8"))
     print(f"Оригиналы в индексе: {len({row['path'] for row in rows})}. Фрагменты: {len(rows)}.")
     print("Исходные вопросы из СТАРТ.md. Ранги разных путей. Лимиты A и B одинаковы.")
-    measure(rows, questions)
+    check_exercises(measure(rows, questions))
     print("\nОтдельный контроль. Уточнения задаёт ведущий, это не продолжение первого прогона.")
     measure(rows, CONTROLS)
     with sqlite3.connect(":memory:") as db:
