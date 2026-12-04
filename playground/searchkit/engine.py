@@ -41,7 +41,8 @@ def ensure_vector_runtime():
                 raise SystemExit("Для первого запуска режима B нужен Python 3.11. Установите его и повторите запрос.")
             subprocess.run([*installer, str(KIT/"setup_runtime.py")], check=True, stdout=sys.stderr)
         if py.is_file() and Path(sys.executable) != py:
-            os.execv(str(py), [str(py), *sys.argv])
+            result = subprocess.run([str(py), *sys.argv], check=False)
+            raise SystemExit(result.returncode)
         raise SystemExit("Для режима B ведущему нужно выполнить инструкцию по установке Python-среды.")
 
 STOP = set("и в во из от на у по с со к для до при или как что это за о об ли а бы из их какие какой какая когда он они нужно можно после".split())
